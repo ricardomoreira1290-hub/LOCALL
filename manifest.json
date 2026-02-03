@@ -1,0 +1,20 @@
+
+{
+  "short_name": "FrotaControl",
+  "name": "FrotaControl - Gestor de Frota Inteligente",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1048/1048314.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "./index.html",
+  "display": "standalone",
+  "theme_color": "#0f172a",
+  "background_color": "#f8fafc",
+  "orientation": "portrait",
+  "scope": "./",
+  "description": "Controle completo de despesas de veículos e frotas."
+}

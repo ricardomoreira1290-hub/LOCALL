@@ -1,0 +1,85 @@
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes pop {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.5s ease-out;
+}
+
+.animate-slideUp {
+  animation: slideUp 0.4s ease-out;
+}
+
+.animate-pop {
+  animation: pop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Mobile Input Fixes (iOS specific readability) */
+input, 
+select, 
+textarea {
+  background-color: #ffffff !important;
+  color: #111827 !important; /* Tailwind gray-900 */
+  opacity: 1 !important;
+  -webkit-text-fill-color: #111827 !important; /* Necessário para alguns navegadores iOS */
+}
+
+/* Ajuste específico para campos de data no iOS */
+input[type="date"] {
+  min-height: 2.8rem;
+  background-color: #ffffff !important;
+  color: #111827 !important;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* Garantir que o placeholder não suma */
+::placeholder {
+  color: #9ca3af !important; /* Tailwind gray-400 */
+  opacity: 1;
+}
+
+/* Correção para garantir que o Modo Escuro do sistema não sobrescreva as cores */
+@media (prefers-color-scheme: dark) {
+  input, select, textarea {
+    background-color: #ffffff !important;
+    color: #111827 !important;
+    -webkit-text-fill-color: #111827 !important;
+  }
+  
+  .bg-white {
+    background-color: #ffffff !important;
+  }
+}
+
+/* Print Utilities */
+@media print {
+  .no-print { display: none !important; }
+}
