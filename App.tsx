@@ -66,8 +66,11 @@ const App: React.FC = () => {
     return localStorage.getItem('fleet_last_snapshot_time') || 'N/A';
   });
 
-  // Função para criar o snapshot offline de segurança
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Função robusta de Snapshot com Rotação (mantém 3 versões)
   const createSafetySnapshot = useCallback(() => {
+    setIsSaving(true);
     const fullData = {
       vehicles,
       expenses,
@@ -75,13 +78,29 @@ const App: React.FC = () => {
       rentals,
       timestamp: new Date().toISOString()
     };
-    localStorage.setItem('fleet_auto_safety_snapshot', JSON.stringify(fullData));
+
+    const dataStr = JSON.stringify(fullData);
+    
+    // Rotação: 3 -> 2 -> 1
+    const s2 = localStorage.getItem('fleet_snapshot_v2');
+    const s1 = localStorage.getItem('fleet_snapshot_v1');
+    
+    if (s2) localStorage.setItem('fleet_snapshot_v3', s2);
+    if (s1) localStorage.setItem('fleet_snapshot_v2', s1);
+    
+    localStorage.setItem('fleet_snapshot_v1', dataStr);
+    
+    // Compatibilidade com código legado
+    localStorage.setItem('fleet_auto_safety_snapshot', dataStr);
+
     const now = new Date().toLocaleTimeString('pt-BR');
     localStorage.setItem('fleet_last_snapshot_time', now);
     setLastBackupTime(now);
+    
+    setTimeout(() => setIsSaving(false), 1000);
   }, [vehicles, expenses, advances, rentals]);
 
-  // Salvar dados principais nos seus respectivos campos
+  // Persistência imediata
   useEffect(() => {
     localStorage.setItem('fleet_vehicles', JSON.stringify(vehicles));
     createSafetySnapshot();
@@ -102,18 +121,21 @@ const App: React.FC = () => {
     createSafetySnapshot();
   }, [rentals, createSafetySnapshot]);
 
-  // Listener para o fechamento da página
+  // Listeners de encerramento
   useEffect(() => {
-    const handleUnload = () => {
+    const handleExit = () => {
       createSafetySnapshot();
     };
 
-    window.addEventListener('pagehide', handleUnload);
-    window.addEventListener('beforeunload', handleUnload);
+    window.addEventListener('pagehide', handleExit);
+    window.addEventListener('beforeunload', handleExit);
+    window.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') handleExit();
+    });
     
     return () => {
-      window.removeEventListener('pagehide', handleUnload);
-      window.removeEventListener('beforeunload', handleUnload);
+      window.removeEventListener('pagehide', handleExit);
+      window.removeEventListener('beforeunload', handleExit);
     };
   }, [createSafetySnapshot]);
 
@@ -141,7 +163,7 @@ const App: React.FC = () => {
   };
 
   const handleClearData = () => {
-    if(confirm('Isso apagará todos os dados inclusive snapshots de segurança. Deseja continuar?')) {
+    if(confirm('Isso apagará todos os dados locais e backups automáticos. Continuar?')) {
       setVehicles(INITIAL_VEHICLES);
       setExpenses([]);
       setAdvances([]);
@@ -152,7 +174,7 @@ const App: React.FC = () => {
 
   return (
     <HashRouter>
-      <Layout lastBackup={lastBackupTime}>
+      <Layout lastBackup={lastBackupTime} isSaving={isSaving}>
         <Routes>
           <Route path="/" element={<Dashboard vehicles={vehicles} expenses={expenses} rentals={rentals} advances={advances} />} />
           <Route path="/veiculos" element={
